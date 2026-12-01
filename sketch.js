@@ -2,6 +2,10 @@
 // Your Name
 // Date
 //
+// References
+// - https://p5js.org/examples/
+// - https://github.com/schellenberg/cs30-class-demos/blob/main/16-platformer-file-io/sketch.js
+//
 // Modules used:
 // - https://github.com/bmoren/p5.collide2D
 //
@@ -19,36 +23,80 @@
 // cannot be changed. the only thing the player can actually "change" is
 // their camera position, of which is originated from the players character
 
-class Player {
-  
-}
+let playerCharacter;
 
 class Character {
-  #collisionCircle;
   #position;
-  #rotation;
 
-  constructor(spawnX, spawnY, rotationAngle, collisionSize) {
+  constructor(spawnX, spawnY) {
     this.#position = createVector(spawnX, spawnY);
-    this.#rotation = 0;
-
-    this.#collisionCircle = {
-      diameter: collisionSize,
-      position: this.#position,
-    };
   }
 
   move(directionX, directionY, speed) {
-    
+    let characterCanMove = ((directionX !== 0 || directionY !== 0) && speed !== 0);
+    if (characterCanMove) {
+      let additionalX = (directionX * Math.abs(speed));
+      let additionalY = (directionY * Math.abs(speed));
+
+      // TESTING STUFF HERE! -------------------------
+      // let hitX = collidePointCircle(mouseX, mouseY, (this.#position.x + additionalX), this.#position.y, 25);
+      // let hitY = collidePointCircle(mouseX, mouseY, this.#position.x, (this.#position.y + additionalY), 25);
+      // let currentPosition = this.#position.copy();
+      // let newPosition;
+
+      // if (hitX) {
+      //   newPosition = currentPosition.add(0, additionalY);
+      // }
+      // if (hitY) {
+      //   newPosition = currentPosition.add(additionalX, 0);
+      // }
+      // ----------------------------------------------
+
+      // we seem to move faster when going in a diagonal...
+      this.#position.add(additionalX, additionalY);
+    }
+  }
+
+  display() {
+    circle(this.#position.x, this.#position.y, 25);
   }
 }
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
+
+  playerCharacter = new Character(50, 50);
+}
+
+function displayAllCharacter() {
+  playerCharacter.display();
+}
+function playerMovesCharacter() {
+  let newDirX = 0;
+  let newDirY = 0;
+
+  // it seems that when the player has the w and s pressed, then they cant
+  // go sideways. But if they have both a and d pressed, they can still go
+  // up and down?
+  if (keyIsDown("w")) {
+    newDirY--;
+  }
+  if (keyIsDown("s")) {
+    newDirY++;
+  }
+  if (keyIsDown("a")) {
+    newDirX--;
+  }
+  if (keyIsDown("d")) {
+    newDirX++;
+  }
+
+  playerCharacter.move(newDirX, newDirY, 2);
 }
 
 function draw() {
   background(220);
 
-  circle(mouseX, mouseY, 25);
+  displayAllCharacter();
+  playerMovesCharacter();
 }
