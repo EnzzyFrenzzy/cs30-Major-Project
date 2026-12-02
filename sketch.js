@@ -8,6 +8,7 @@
 //
 // Modules used:
 // - https://github.com/bmoren/p5.collide2D
+// - https://brm.io/matter-js/docs/
 //
 // Extra for Experts:
 // - describe what you did to take this project "above and beyond"
@@ -35,12 +36,22 @@ class Character {
   move(directionX, directionY, speed) {
     let characterCanMove = ((directionX !== 0 || directionY !== 0) && speed !== 0);
     if (characterCanMove) {
-      let additionalX = (directionX * Math.abs(speed));
-      let additionalY = (directionY * Math.abs(speed));
+      let movementX = (directionX * Math.abs(speed));
+      let movementY = (directionY * Math.abs(speed));
+      let additionalX = movementX;
+      let additionalY = movementY;
+
+      let posX = this.#position.x
+      let posY = this.#position.y
+
+      let hitOnX = collidePointCircle((posX + movementX), posY, posX, posY, 30);
+      if (hitOnX) {
+        additionalX = 0;
+      }
 
       // TESTING STUFF HERE! -------------------------
-      // let hitX = collidePointCircle(mouseX, mouseY, (this.#position.x + additionalX), this.#position.y, 25);
-      // let hitY = collidePointCircle(mouseX, mouseY, this.#position.x, (this.#position.y + additionalY), 25);
+      // let hitX = collidePointCircle(mouseX, mouseY, (this.#position.x + additionalX), this.#position.y, 30);
+      // let hitY = collidePointCircle(mouseX, mouseY, this.#position.x, (this.#position.y + additionalY), 30);
       // let currentPosition = this.#position.copy();
       // let newPosition;
 
@@ -58,7 +69,7 @@ class Character {
   }
 
   display() {
-    circle(this.#position.x, this.#position.y, 25);
+    circle(this.#position.x, this.#position.y, 30);
   }
 }
 
@@ -96,7 +107,9 @@ function playerMovesCharacter() {
 
 function draw() {
   background(220);
+  rect(300, 300, 400, 200);
 
   displayAllCharacter();
   playerMovesCharacter();
+
 }
