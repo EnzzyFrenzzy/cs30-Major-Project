@@ -24,38 +24,65 @@
 // cannot be changed. the only thing the player can actually "change" is
 // their camera position, of which is originated from the players character
 
-// module aliases
-let Engine = Matter.Engine,
-  Render = Matter.Render,
-  Runner = Matter.Runner,
-  Bodies = Matter.Bodies,
-  Composite = Matter.Composite;
+// // module aliases
+// let Engine = Matter.Engine,
+//   Render = Matter.Render,
+//   Runner = Matter.Runner,
+//   Bodies = Matter.Bodies,
+//   Composite = Matter.Composite;
 
-// create an engine
-let engine = Engine.create();
+// // create an engine
+// let engine = Engine.create();
 
-// create a renderer
-let render = Render.create({
-  element: document.body,
-  engine: engine
-});
+// // create a renderer
+// let renderer = Render.create({
+//   element: document.body,
+//   engine: engine,
+
+//   options: {
+//     width: 250,
+//   }
+// });
+
+
+// // run the renderer
+// Render.run(renderer);
+
+// // create runner
+// let runner = Runner.create();
+
+// // run the engine
+// Runner.run(runner, engine);
+
+let physicsEngine = Matter.Engine.create();
+let physicsRunner = Matter.Runner.create();
+let physicsRenderer;
 
 // create two boxes and a ground
-let boxA = Bodies.rectangle(400, 200, 80, 80);
-let boxB = Bodies.rectangle(450, 50, 80, 80);
-let ground = Bodies.rectangle(400, 610, 810, 60, { isStatic: true });
+let boxA = Matter.Bodies.rectangle(400, 200, 80, 80);
+let boxB = Matter.Bodies.rectangle(450, 50, 80, 80);
+let ground = Matter.Bodies.rectangle(400, 610, 810, 60, { isStatic: true });
 
 // add all of the bodies to the world
-Composite.add(engine.world, [boxA, boxB, ground]);
+Matter.Composite.add(physicsEngine.world, [boxA, boxB, ground]);
 
-// run the renderer
-Render.run(render);
+function setup() {
+  physicsRenderer = Matter.Render.create({
+    element: document.body,
+    engine: physicsEngine,
 
-// create runner
-let runner = Runner.create();
+    options: {
+      width: windowWidth,
+      height: windowHeight,
+    }});
 
-// run the engine
-Runner.run(runner, engine);
+  Matter.Runner.run(physicsRunner, physicsEngine);
+  Matter.Render.run(physicsRenderer);
+}
+
+function draw() {
+  
+}
 
 
 
