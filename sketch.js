@@ -58,13 +58,7 @@ let physicsEngine = Matter.Engine.create();
 let physicsRunner = Matter.Runner.create();
 let physicsRenderer;
 
-// create two boxes and a ground
-let boxA = Matter.Bodies.rectangle(400, 200, 80, 80);
-let boxB = Matter.Bodies.rectangle(450, 50, 80, 80);
-let ground = Matter.Bodies.rectangle(400, 610, 810, 60, { isStatic: true });
-
-// add all of the bodies to the world
-Matter.Composite.add(physicsEngine.world, [boxA, boxB, ground]);
+physicsRunner.delta = 1/60;
 
 function setup() {
   physicsRenderer = Matter.Render.create({
@@ -76,12 +70,19 @@ function setup() {
       height: windowHeight,
     }});
 
+  // create two boxes and a ground
+  let circleA = Matter.Bodies.circle(450, 50, 25);
+  let boxA = Matter.Bodies.rectangle(400, 200, 80, 80);
+  let ground = Matter.Bodies.rectangle(400, 610, 810, 60, { isStatic: true });
+
+  // add all of the bodies to the world
+  Matter.Composite.add(physicsEngine.world, [boxA, circleA, ground]);
   Matter.Runner.run(physicsRunner, physicsEngine);
   Matter.Render.run(physicsRenderer);
 }
 
 function draw() {
-  
+  // Matter.Engine.update(physicsEngine, [deltaTime = 16]);
 }
 
 
