@@ -59,6 +59,9 @@ let physicsRunner = Matter.Runner.create();
 let physicsRenderer;
 
 physicsRunner.delta = 1/60;
+let circleA;
+let boxA;
+let ground;
 
 function setup() {
   physicsRenderer = Matter.Render.create({
@@ -71,9 +74,9 @@ function setup() {
     }});
 
   // create two boxes and a ground
-  let circleA = Matter.Bodies.circle(450, 50, 25);
-  let boxA = Matter.Bodies.rectangle(400, 200, 80, 80);
-  let ground = Matter.Bodies.rectangle(400, 610, 810, 60, { isStatic: true });
+  circleA = Matter.Bodies.circle(450, 50, 25);
+  boxA = Matter.Bodies.rectangle(400, 200, 80, 80);
+  ground = Matter.Bodies.rectangle(400, 610, 810, 60, { isStatic: true });
 
   // add all of the bodies to the world
   Matter.Composite.add(physicsEngine.world, [boxA, circleA, ground]);
@@ -83,6 +86,20 @@ function setup() {
 
 function draw() {
   // Matter.Engine.update(physicsEngine, [deltaTime = 16]);
+
+  // Matter.Body.rotate(boxA, radians(5));
+
+  // Matter.Body.setDensity(circleA, 1);
+
+  // let groundTranslation = Matter.Vector.create(0, -1);
+  // Matter.Body.translate(ground, groundTranslation);
+
+  // When adding the translation to the ground and the random force
+  // to circleA, it seems to begin to gitter out.
+
+  let randomForce = random(-5, 5);
+  let forceOfCircleA = Matter.Vector.create(randomForce, randomForce);
+  Matter.Body.applyForce(circleA, circleA.position, forceOfCircleA);
 }
 
 
