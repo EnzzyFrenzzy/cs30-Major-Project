@@ -97,9 +97,35 @@ function draw() {
   // When adding the translation to the ground and the random force
   // to circleA, it seems to begin to gitter out.
 
-  let randomForce = random(-5, 5);
-  let forceOfCircleA = Matter.Vector.create(randomForce, randomForce);
-  Matter.Body.applyForce(circleA, circleA.position, forceOfCircleA);
+  // let randomForce = random(-5, 5);
+  // let forceOfCircleA = Matter.Vector.create(randomForce, randomForce);
+  // Matter.Body.applyForce(circleA, circleA.position, forceOfCircleA);
+
+  moveCircleAViaKeyboard();
+}
+
+function disableCircleAGravity() {
+
+}
+function moveCircleAViaKeyboard() {
+  let forceX = 0;
+  let forceY = 0;
+
+  if (keyIsDown("w")) {
+    forceY = -5;
+  }
+  else if (keyIsDown("s")) {
+    forceY = 5;
+  }
+  if (keyIsDown("a")) {
+    forceX = -5;
+  }
+  else if (keyIsDown("d")) {
+    forceX = 5;
+  }
+
+  let appliedForce = Matter.Vector.create(forceX, forceY);
+  Matter.Body.applyForce(circleA, circleA.position, appliedForce);
 }
 
 
