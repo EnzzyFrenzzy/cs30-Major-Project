@@ -59,11 +59,17 @@ let physicsRunner = Matter.Runner.create();
 let physicsRenderer;
 
 physicsRunner.delta = 1/60;
-let circleA;
-let boxA;
-let ground;
+let composites = [];
+let playerBody;
 
 function setup() {
+  setupPhysicsEngine();
+  setupComposites();
+  beginPhysicsRunning();
+}
+function setupPhysicsEngine() {
+  physicsEngine.gravity.scale = 0; // allows for a top down 2d characte esc.
+
   physicsRenderer = Matter.Render.create({
     element: document.body,
     engine: physicsEngine,
@@ -72,14 +78,23 @@ function setup() {
       width: windowWidth,
       height: windowHeight,
     }});
+}
+function setupComposites() {
+  let newPlayer = Matter.Bodies.circle(450, 50, 25);
+  let boxA = Matter.Bodies.rectangle(400, 200, 80, 80);
 
-  // create two boxes and a ground
-  circleA = Matter.Bodies.circle(450, 50, 25);
-  boxA = Matter.Bodies.rectangle(400, 200, 80, 80);
-  ground = Matter.Bodies.rectangle(400, 610, 810, 60, { isStatic: true });
+  const WALL_SIZE = 50;
+  let topWall = Matter.Bodies.rectangle(windowWidth/2, 0, windowWidth, WALL_SIZE, { isStatic: true });
+  let bottomWall = Matter.Bodies.rectangle(windowWidth/2, windowHeight, windowWidth, WALL_SIZE, { isStatic: true });
+  let leftWall = Matter.Bodies.rectangle(0, windowHeight / 2, WALL_SIZE, windowHeight, { isStatic: true });
+  let rightWall = Matter.Bodies.rectangle(windowWidth, windowHeight / 2, WALL_SIZE, windowHeight, { isStatic: true });
 
-  // add all of the bodies to the world
-  Matter.Composite.add(physicsEngine.world, [boxA, circleA, ground]);
+  playerBody = newPlayer;
+  composites.push(playerBody, boxA, topWall, bottomWall, leftWall, rightWall);
+
+  Matter.Composite.add(physicsEngine.world, composites);
+}
+function beginPhysicsRunning() {
   Matter.Runner.run(physicsRunner, physicsEngine);
   Matter.Render.run(physicsRenderer);
 }
@@ -104,28 +119,30 @@ function draw() {
   moveCircleAViaKeyboard();
 }
 
-function disableCircleAGravity() {
-
-}
 function moveCircleAViaKeyboard() {
+  playerBody.frictionAir = 0.25; // smoother character movement.
   let forceX = 0;
   let forceY = 0;
 
+  let speed = 30;
+  if ((keyIsDown('w') || keyIsDown('s')) && (keyIsDown('a') || keyIsDown('d'))) {
+    speed /= sqrt(2);
+  }
   if (keyIsDown("w")) {
-    forceY = -5;
+    forceY = -speed;
   }
   else if (keyIsDown("s")) {
-    forceY = 5;
+    forceY = speed;
   }
   if (keyIsDown("a")) {
-    forceX = -5;
+    forceX = -speed;
   }
   else if (keyIsDown("d")) {
-    forceX = 5;
+    forceX = speed;
   }
 
   let appliedForce = Matter.Vector.create(forceX, forceY);
-  Matter.Body.applyForce(circleA, circleA.position, appliedForce);
+  Matter.Body.applyForce(playerBody, playerBody.position, appliedForce);
 }
 
 
