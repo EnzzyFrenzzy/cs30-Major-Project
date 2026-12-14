@@ -5,6 +5,7 @@
 // References
 // - https://p5js.org/examples/
 // - https://github.com/schellenberg/cs30-class-demos/blob/main/16-platformer-file-io/sketch.js
+// - https://brm.io/matter-js/demo/#manipulation
 //
 // Modules used:
 // - https://github.com/bmoren/p5.collide2D
@@ -60,7 +61,9 @@ let physicsRenderer;
 
 physicsRunner.delta = 1/60;
 let composites = [];
+
 let playerBody;
+let playerLookAtLine;
 
 function setup() {
   setupPhysicsEngine();
@@ -80,7 +83,9 @@ function setupPhysicsEngine() {
     }});
 }
 function setupComposites() {
-  let newPlayer = Matter.Bodies.circle(450, 50, 25);
+  let newPlayer = Matter.Bodies.circle(450, 50, 25, [], 5);
+  let newLookAtLine = Matter.Bodies.rectangle(newPlayer.position.x, newPlayer.position.y, 1, 25);
+
   let boxA = Matter.Bodies.rectangle(400, 200, 80, 80);
 
   const WALL_SIZE = 50;
@@ -90,7 +95,7 @@ function setupComposites() {
   let rightWall = Matter.Bodies.rectangle(windowWidth, windowHeight / 2, WALL_SIZE, windowHeight, { isStatic: true });
 
   playerBody = newPlayer;
-  composites.push(playerBody, boxA, topWall, bottomWall, leftWall, rightWall);
+  composites.push(playerBody, newLookAtLine, boxA, topWall, bottomWall, leftWall, rightWall);
 
   Matter.Composite.add(physicsEngine.world, composites);
 }
@@ -120,11 +125,11 @@ function draw() {
 }
 
 function moveCircleAViaKeyboard() {
-  playerBody.frictionAir = 0.25; // smoother character movement.
+  playerBody.frictionAir = 0.33; // smoother character movement.
   let forceX = 0;
   let forceY = 0;
 
-  let speed = 30;
+  let speed = 40;
   if ((keyIsDown('w') || keyIsDown('s')) && (keyIsDown('a') || keyIsDown('d'))) {
     speed /= sqrt(2);
   }
@@ -142,7 +147,11 @@ function moveCircleAViaKeyboard() {
   }
 
   let appliedForce = Matter.Vector.create(forceX, forceY);
+  let bodyOrigin = playerBody.position;
+  let angle = atan2(mouseY - bodyOrigin.y, mouseX - bodyOrigin.x);
+
   Matter.Body.applyForce(playerBody, playerBody.position, appliedForce);
+  Matter.Body.setAngle(playerBody, angle); 
 }
 
 
