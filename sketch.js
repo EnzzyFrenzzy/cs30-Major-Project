@@ -14,47 +14,6 @@
 // Extra for Experts:
 // - describe what you did to take this project "above and beyond"
 
-// The playing area should be on its own axis, one that all
-// characters on it will be able to interact with. (there can
-// also be invisible boundaries in case anyone leaves it?)
-
-// The actual player will have a different view, which their
-// camera position will change depending on the level.
-
-// In simple terms, the position of the level, and the characters in it
-// cannot be changed. the only thing the player can actually "change" is
-// their camera position, of which is originated from the players character
-
-// // module aliases
-// let Engine = Matter.Engine,
-//   Render = Matter.Render,
-//   Runner = Matter.Runner,
-//   Bodies = Matter.Bodies,
-//   Composite = Matter.Composite;
-
-// // create an engine
-// let engine = Engine.create();
-
-// // create a renderer
-// let renderer = Render.create({
-//   element: document.body,
-//   engine: engine,
-
-//   options: {
-//     width: 250,
-//   }
-// });
-
-
-// // run the renderer
-// Render.run(renderer);
-
-// // create runner
-// let runner = Runner.create();
-
-// // run the engine
-// Runner.run(runner, engine);
-
 let physicsEngine = Matter.Engine.create();
 let physicsRunner = Matter.Runner.create();
 let physicsRenderer;
@@ -63,9 +22,11 @@ physicsRunner.delta = 1/60;
 let composites = [];
 
 let playerBody;
-let playerLookAtLine;
+let interactableBox;
 
 function setup() {
+  createCanvas(0, 0);
+  
   setupPhysicsEngine();
   setupComposites();
   beginPhysicsRunning();
@@ -84,8 +45,6 @@ function setupPhysicsEngine() {
 }
 function setupComposites() {
   let newPlayer = Matter.Bodies.circle(450, 50, 25, [], 5);
-  let newLookAtLine = Matter.Bodies.rectangle(newPlayer.position.x, newPlayer.position.y, 1, 25);
-
   let boxA = Matter.Bodies.rectangle(400, 200, 80, 80);
 
   const WALL_SIZE = 50;
@@ -94,8 +53,9 @@ function setupComposites() {
   let leftWall = Matter.Bodies.rectangle(0, windowHeight / 2, WALL_SIZE, windowHeight, { isStatic: true });
   let rightWall = Matter.Bodies.rectangle(windowWidth, windowHeight / 2, WALL_SIZE, windowHeight, { isStatic: true });
 
+  interactableBox = boxA;
   playerBody = newPlayer;
-  composites.push(playerBody, newLookAtLine, boxA, topWall, bottomWall, leftWall, rightWall);
+  composites.push(playerBody, boxA, topWall, bottomWall, leftWall, rightWall);
 
   Matter.Composite.add(physicsEngine.world, composites);
 }
@@ -105,22 +65,7 @@ function beginPhysicsRunning() {
 }
 
 function draw() {
-  // Matter.Engine.update(physicsEngine, [deltaTime = 16]);
-
-  // Matter.Body.rotate(boxA, radians(5));
-
-  // Matter.Body.setDensity(circleA, 1);
-
-  // let groundTranslation = Matter.Vector.create(0, -1);
-  // Matter.Body.translate(ground, groundTranslation);
-
-  // When adding the translation to the ground and the random force
-  // to circleA, it seems to begin to gitter out.
-
-  // let randomForce = random(-5, 5);
-  // let forceOfCircleA = Matter.Vector.create(randomForce, randomForce);
-  // Matter.Body.applyForce(circleA, circleA.position, forceOfCircleA);
-
+  RenderTransformation();
   moveCircleAViaKeyboard();
 }
 
@@ -148,12 +93,18 @@ function moveCircleAViaKeyboard() {
 
   let appliedForce = Matter.Vector.create(forceX, forceY);
   let bodyOrigin = playerBody.position;
-  let angle = atan2(mouseY - bodyOrigin.y, mouseX - bodyOrigin.x);
+  // let angle = atan2(mouseY - bodyOrigin.y, mouseX - bodyOrigin.x);
 
   Matter.Body.applyForce(playerBody, playerBody.position, appliedForce);
-  Matter.Body.setAngle(playerBody, angle); 
+  // Matter.Body.setAngle(playerBody, angle); 
 }
 
+function RenderTransformation() {
+  if (playerBody) {
+    let padding = Matter.Vector.create(512, 512);
+    Matter.Render.lookAt(physicsRenderer, playerBody, padding);
+  }
+}
 
 
 
