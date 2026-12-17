@@ -18,39 +18,71 @@ let physicsEngine;
 let physicsRunner;
 let physicsRenderer;
 
-let compositesInfo = {
-  player: {
-    character: new Map(
-      // avatar
-      // collider (Matter.Body)
-    ),
-  },
-  level: {},
-}
-// let composites = {
-//   player: null,
+let player;
 
-//   level: {
-//     interactables: [],
-//     boundariies: [],
-//     walls: [],
-//   },
-//   pickups: {
-//     melees: [],
-//     ranged: [],
-//   },
-// };
+class Character {
+  // #position;
+  #collider;
 
-function setup() {
-  createCanvas(0, 0);
+  #movementInfo = {
+    movementFriction: 0.25,
+    movementSpeed: 0.025,
+  };
 
-  setupPhysicsEngine();
-  setupPhysicsRunner();
-  setupPhysicsRenderer();
-  beginPhysicsComputation();
 
-  // createPlayer();
-  // addCompositesToScene();
+  #setupCharacterCollider(collider) {
+    collider.frictionAir = this.#movementInfo.movementFriction;
+
+    this.#collider = collider;
+  }
+  #placeCharacterAtSpawnCoords(spawnX, spawnY) {
+    let spawnPosition = Matter.Vector.create(spawnX, spawnY);
+    let collider = this.#collider;
+
+    Matter.Body.setPosition(collider, spawnPosition);
+    // this.#position = {x: spawnX, y: spawnY};
+  }
+
+  constructor(spawnX, spawnY, collider) {
+    this.#setupCharacterCollider(collider)
+    this.#placeCharacterAtSpawnCoords(spawnX, spawnY);
+
+    return this;
+  }
+
+  getCollider() {
+    return this.#collider;
+  }
+
+  move(x = 0, y = 0) {
+    let speed = this.#movementInfo.movementSpeed;
+    let forceX = 0;
+    let forceY = 0;
+
+
+
+    // if ((keyIsDown('w') || keyIsDown('s')) && (keyIsDown('a') || keyIsDown('d'))) {
+    //   speed /= sqrt(2);
+    // }
+    // if (keyIsDown("w")) {
+    //   forceY = -speed;
+    // }
+    // else if (keyIsDown("s")) {
+    //   forceY = speed;
+    // }
+    // if (keyIsDown("a")) {
+    //   forceX = -speed;
+    // }
+    // else if (keyIsDown("d")) {
+    //   forceX = speed;
+    // }
+
+    let force = Matter.Vector.create(forceX, forceY);
+    let position = this.getCollider().position; // may change
+    let body = this.getCollider();
+
+    Matter.Body.applyForce(body, position, force);
+  }
 }
 
 function setupPhysicsEngine() {
@@ -78,24 +110,42 @@ function beginPhysicsComputation() {
   Matter.Render.run(physicsRenderer);
 }
 
-// function createPlayer() {
-//   composites.player = Matter.Bodies.circle(450, 50, 25, [], 5);
+function createPlayer() {
+  let spawnX = (windowWidth / 2);
+  let spawnY = (windowHeight / 2);
+  let collider = Matter.Bodies.circle(450, 50, 25, [], 5);
 
-// }
+  player = new Character(spawnX, spawnY, collider);
+  Matter.Composite.add(physicsEngine.world, player.getCollider());
+}
 
-// function addCompositesToScene() {
-//   if (composites.player) {
-//     Matter.Composite.add(physicsEngine.world, composites.player);
-//   }
-// }
+function setup() {
+  createCanvas(0, 0);
 
+  setupPhysicsEngine();
+  setupPhysicsRunner();
+  setupPhysicsRenderer();
+  beginPhysicsComputation();
+
+  createPlayer();
+}
+
+//////////////////////////////////////////////////////
+
+function updatePlayerCamera() {
+  if (player) {
+    let padding = Matter.Vector.create(111, 111);
+    Matter.Render.lookAt(physicsRenderer, player.getCollider(), padding);
+  }
+}
+function updatePlayerMovement() {
+  player.move();
+}
 function draw() {
-  translatePlayerCamera();
+  // updatePlayerCamera();
+  updatePlayerMovement();
 }
 
-function translatePlayerCamera() {
-
-}
 
 
 
