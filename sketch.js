@@ -80,6 +80,7 @@ function beginPhysicsComputation() {
 
 // function createPlayer() {
 //   composites.player = Matter.Bodies.circle(450, 50, 25, [], 5);
+
 // }
 
 // function addCompositesToScene() {
